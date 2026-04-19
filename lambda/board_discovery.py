@@ -1,7 +1,6 @@
 """
-Board Discovery Lambda - Finds new company boards across ATS platforms.
-Runs weekly. Tries company name slugs against Greenhouse, Lever, Ashby,
-Workable APIs and saves working ones to boards.json in S3.
+Board discovery. Runs weekly via EventBridge.
+Tries company slugs against ATS APIs to find active job boards.
 """
 import json
 import urllib.request

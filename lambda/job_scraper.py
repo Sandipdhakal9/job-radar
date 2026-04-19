@@ -1,7 +1,7 @@
 """
-Job Dashboard Scraper v3 - Lambda Function
-Parallel scraping across 6 ATS platforms. Better scoring with JD analysis.
-Auto-generates tailored summaries for high-scoring jobs.
+Job scraper. Runs daily via EventBridge.
+Scrapes ATS boards in parallel, scores against CV keywords,
+sends high-scoring jobs to Bedrock for deeper analysis.
 """
 import json
 import urllib.request
