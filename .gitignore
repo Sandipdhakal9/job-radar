@@ -1,0 +1,24 @@
+# Config with personal data
+config.yml
+data.json
+boards.json
+
+# CV files
+*.pdf
+cv.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Lambda packages
+*.zip
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/

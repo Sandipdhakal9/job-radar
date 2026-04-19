@@ -1,0 +1,43 @@
+# Job Radar Configuration
+# Copy this to config.yml and fill in your details
+
+candidate:
+  name: "Your Name"
+  target_roles:
+    - "Senior Platform Engineer"
+    - "Senior Cloud Security Engineer"
+    - "Senior DevSecOps Engineer"
+
+# Keywords to match against job descriptions
+# Customize these to match YOUR skills
+cv_keywords:
+  strong:
+    - "aws"
+    - "terraform"
+    - "python"
+    # Add your strongest skills here
+  moderate:
+    - "docker"
+    - "kubernetes"
+    # Add your secondary skills here
+  light:
+    - "ci/cd"
+    - "automation"
+    # Add general keywords here
+
+# Target locations for scoring bonus
+target_locations:
+  - "remote"
+  - "germany"
+  - "united kingdom"
+  # Add your preferred locations
+
+# AWS Configuration
+aws:
+  s3_bucket: "your-job-dashboard-bucket"
+  region: "us-east-1"
+  bedrock_model: "amazon.nova-micro-v1:0"  # Cheapest option, ~$0.30/month
+
+# Dashboard
+dashboard:
+  password: "changeme"  # Change this!

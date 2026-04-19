@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Job Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Inter',sans-serif;background:#0f172a;color:#cbd5e1;min-height:100vh}
+  .container{max-width:1200px;margin:0 auto;padding:20px}
+  .gate{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:16px}
+  .gate h2{color:#f1f5f9;font-size:1.4rem}.gate input{background:#1e293b;border:1px solid #334155;color:#f1f5f9;padding:10px 16px;border-radius:8px;font-size:1rem;width:280px;text-align:center}
+  .gate input:focus{outline:none;border-color:#3b82f6}.gate button{background:#3b82f6;color:#fff;border:none;padding:10px 24px;border-radius:8px;cursor:pointer}.gate .error{color:#ef4444;font-size:.8rem;display:none}
+  .app{display:none}
+  h1{font-size:1.6rem;font-weight:700;color:#f1f5f9;margin-bottom:2px}
+  .subtitle{color:#64748b;font-size:.85rem;margin-bottom:16px}
+  .toolbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+  .btn{padding:5px 12px;border-radius:6px;font-size:.76rem;font-weight:500;text-decoration:none;transition:all .2s;cursor:pointer;border:none}
+  .btn-primary{background:#3b82f6;color:#fff}.btn-primary:hover{background:#2563eb}
+  .btn-ghost{background:transparent;border:1px solid #334155;color:#94a3b8}.btn-ghost:hover{border-color:#3b82f6;color:#f1f5f9}
+  .btn-danger{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#ef4444}
+  .stats{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .stat{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:12px 16px;flex:1;min-width:100px}
+  .stat-num{font-size:1.4rem;font-weight:700;color:#3b82f6}.stat-label{font-size:.65rem;color:#64748b;text-transform:uppercase;letter-spacing:.5px}
+  .pipeline{display:flex;gap:4px;margin-bottom:14px;flex-wrap:wrap}
+  .pipe-btn{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:5px 12px;border-radius:6px;font-size:.74rem;cursor:pointer;transition:all .2s}
+  .pipe-btn:hover,.pipe-btn.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+  .pipe-count{background:#334155;color:#94a3b8;font-size:.6rem;padding:1px 5px;border-radius:10px;margin-left:3px}
+  .pipe-btn.active .pipe-count{background:rgba(255,255,255,.2);color:#fff}
+  .filters{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
+  .search-box{background:#1e293b;border:1px solid #334155;color:#f1f5f9;padding:5px 10px;border-radius:6px;font-size:.78rem;width:200px}
+  .search-box:focus{outline:none;border-color:#3b82f6}
+  .filter-btn{background:#1e293b;border:1px solid #334155;color:#94a3b8;padding:5px 10px;border-radius:6px;font-size:.72rem;cursor:pointer;transition:all .2s}
+  .filter-btn:hover,.filter-btn.active{background:#3b82f6;color:#fff;border-color:#3b82f6}
+  .job-list{display:flex;flex-direction:column;gap:10px}
+  .job-card{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:14px;transition:all .2s}
+  .job-card:hover{border-color:#3b82f6}
+  .job-card.stale{opacity:.6;border-left:3px solid #ef4444}
+  .job-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;flex-wrap:wrap;gap:6px}
+  .job-title{font-size:.92rem;font-weight:600;color:#f1f5f9}
+  .job-company{font-size:.78rem;color:#3b82f6;font-weight:500}
+  .job-meta{display:flex;gap:8px;font-size:.7rem;color:#64748b;margin-bottom:8px;flex-wrap:wrap}
+  .score-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:16px;font-size:.74rem;font-weight:600}
+  .score-high{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3)}
+  .score-good{background:rgba(59,130,246,.15);color:#3b82f6;border:1px solid rgba(59,130,246,.3)}
+  .score-ok{background:rgba(234,179,8,.15);color:#eab308;border:1px solid rgba(234,179,8,.3)}
+  .score-low{background:rgba(239,68,68,.15);color:#ef4444;border:1px solid rgba(239,68,68,.3)}
+  .match-bar{height:2px;background:#334155;border-radius:1px;margin:4px 0;overflow:hidden}
+  .match-fill{height:100%;border-radius:1px}
+  .tags{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+  .tag{font-size:.64rem;padding:1px 6px;border-radius:3px;background:rgba(59,130,246,.1);color:#60a5fa}
+  .tag-gap{background:rgba(234,179,8,.1);color:#eab308}.tag-red{background:rgba(239,68,68,.1);color:#ef4444}
+  .tag-stale{background:rgba(239,68,68,.1);color:#ef4444}
+  .status-row{display:flex;gap:3px;margin:8px 0;flex-wrap:wrap}
+  .status-pill{font-size:.64rem;padding:2px 8px;border-radius:10px;cursor:pointer;border:1px solid #334155;color:#64748b;transition:all .2s}
+  .status-pill:hover{border-color:#3b82f6;color:#94a3b8}
+  .status-pill.active-status{border-color:#3b82f6;color:#3b82f6;background:rgba(59,130,246,.1)}
+  .followup{font-size:.68rem;color:#f59e0b;margin:4px 0;display:none}.followup.show{display:block}
+  .job-actions{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap}
+  .expand-section{background:#0f172a;border:1px solid #334155;border-radius:6px;padding:10px;margin-top:6px;font-size:.76rem;color:#94a3b8;line-height:1.5;display:none;white-space:pre-wrap}
+  .job-card.show-summary .expand-summary{display:block}.job-card.show-cover .expand-cover{display:block}
+  .new-badge{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3);font-size:.6rem;padding:1px 6px;border-radius:8px;margin-left:4px;font-weight:600}
+  .source-badge{font-size:.58rem;padding:1px 5px;border-radius:3px;background:#1e293b;color:#64748b;border:1px solid #334155;margin-left:3px}
+  .date-group{color:#64748b;font-size:.8rem;font-weight:600;margin:16px 0 8px;padding-bottom:4px;border-bottom:1px solid #1e293b}
+  .chart-bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:.7rem}
+  .chart-fill{height:16px;border-radius:3px;min-width:2px;transition:width .5s}
+  .chart-label{color:#94a3b8;min-width:80px;text-align:right}.chart-val{color:#64748b;min-width:30px}
+  .analytics{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:16px;margin-bottom:16px;display:none}
+  .analytics.show{display:block}
+  .analytics h3{font-size:.85rem;color:#f1f5f9;margin-bottom:10px}
+  .visa-ok{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2);font-size:.6rem;padding:1px 6px;border-radius:8px}
+  .visa-no{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);font-size:.6rem;padding:1px 6px;border-radius:8px}
+  .visa-unknown{background:rgba(148,163,184,.1);color:#64748b;border:1px solid rgba(148,163,184,.2);font-size:.6rem;padding:1px 6px;border-radius:8px}
+  .ready-badge{font-size:.6rem;padding:1px 6px;border-radius:8px}
+  .ready-yes{background:rgba(34,197,94,.1);color:#22c55e;border:1px solid rgba(34,197,94,.2)}
+  .ready-no{background:rgba(234,179,8,.1);color:#eab308;border:1px solid rgba(234,179,8,.2)}
+  .why-line{font-size:.72rem;color:#94a3b8;font-style:italic;margin:4px 0}
+  .dup-badge{background:rgba(239,68,68,.1);color:#ef4444;font-size:.6rem;padding:1px 6px;border-radius:8px;margin-left:4px}
+  .trend-box{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:14px;margin-bottom:16px}
+  .trend-box h3{font-size:.85rem;color:#f1f5f9;margin-bottom:8px}
+  .trend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+  .trend-item{text-align:center}.trend-num{font-size:1.2rem;font-weight:700;color:#3b82f6}.trend-label{font-size:.62rem;color:#64748b;text-transform:uppercase}
+  .updated{text-align:center;color:#475569;font-size:.68rem;margin-top:20px;padding-top:10px;border-top:1px solid #1e293b}
+  @media(max-width:640px){.job-header{flex-direction:column}.stats{flex-direction:column}.search-box{width:100%}.toolbar{flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <h2>Job Dashboard</h2>
+  <input type="password" id="passInput" placeholder="Enter access code" onkeydown="if(event.key==='Enter')checkPass()">
+  <button onclick="checkPass()">Unlock</button>
+  <div class="error" id="passError">Wrong code.</div>
+</div>
+<div class="app" id="app">
+<div class="container">
+  <h1>Job Dashboard</h1>
+  <p class="subtitle">Your Name · Your Title · Your Specialty</p>
+  <div class="toolbar">
+    <a href="cvs/cv.pdf" download class="btn btn-ghost">📄 Download CV</a>
+    <button class="btn btn-ghost" onclick="toggleAnalytics()">📊 Analytics</button>
+    <button class="btn btn-ghost" onclick="exportCSV()">📥 Export CSV</button>
+    <button class="btn btn-danger" onclick="clearStale()">🗑️ Hide Stale (30d+)</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="trend-box" id="trendBox" style="display:none"></div>
+  <div class="analytics" id="analytics"></div>
+  <div class="pipeline" id="pipeline"></div>
+  <div class="filters">
+    <input type="text" class="search-box" id="searchBox" placeholder="Search..." oninput="applyFilters()">
+    <button class="filter-btn active" onclick="setFilter(this,'all')">All</button>
+    <button class="filter-btn" onclick="setFilter(this,'4.0')">4.0+</button>
+    <button class="filter-btn" onclick="setFilter(this,'4.3')">4.3+</button>
+    <button class="filter-btn" onclick="setFilter(this,'healthcare')">Healthcare</button>
+    <button class="filter-btn" onclick="setFilter(this,'remote')">Remote</button>
+    <button class="filter-btn" onclick="setFilter(this,'europe')">Europe</button>
+    <button class="filter-btn" onclick="setFilter(this,'new')">New</button>
+    <button class="filter-btn" onclick="setFilter(this,'stale')">Stale</button>
+    <button class="filter-btn" onclick="setFilter(this,'visa_ok')">Visa OK</button>
+    <button class="filter-btn" onclick="setFilter(this,'visa_no')">No Visa</button>
+    <button class="filter-btn" onclick="setFilter(this,'ready')">Ready to Apply</button>
+  </div>
+  <div class="job-list" id="jobList"></div>
+  <p class="updated" id="updated"></p>
+</div>
+</div>
+<script>
+const PASS='changeme',STATUSES=['New','Evaluated','Applied','Responded','Interview','Offer','Rejected','SKIP'];
+let jobData=null,currentPipe='all',currentFilter='all',hideStale=false;
+
+function checkPass(){if(document.getElementById('passInput').value===PASS){localStorage.setItem('jd_auth','1');showApp()}else document.getElementById('passError').style.display='block'}
+function showApp(){document.getElementById('gate').style.display='none';document.getElementById('app').style.display='block';loadData()}
+if(localStorage.getItem('jd_auth')==='1')showApp();
+
+function loadData(){fetch('data.json').then(r=>r.json()).then(data=>{
+  jobData=data;
+  var saved=JSON.parse(localStorage.getItem('jd_statuses')||'{}');
+  var dates=JSON.parse(localStorage.getItem('jd_dates')||'{}');
+  data.jobs.forEach(j=>{if(saved[j.id])j.status=saved[j.id];if(dates[j.id]){j.dateApplied=dates[j.id].applied;j.followUpDate=dates[j.id].followUp}});
+  // Mark stale jobs (30+ days old)
+  var now=new Date();
+  data.jobs.forEach(j=>{
+    if(j.dateEvaluated){var d=new Date(j.dateEvaluated);j._daysOld=Math.floor((now-d)/(1000*60*60*24));j._stale=j._daysOld>=30}
+    else{j._daysOld=0;j._stale=false}
+  });
+  // Render weekly trend
+  if(data.weeklyTrend)renderTrend(data.weeklyTrend);
+  renderAll();
+  document.getElementById('updated').textContent='Last updated: '+data.lastUpdated+' · '+data.jobs.length+' jobs tracked';
+})}
+
+function renderAll(){renderStats();renderPipeline();applyFilters()}
+
+function renderTrend(t){
+  var el=document.getElementById('trendBox');el.style.display='block';
+  el.innerHTML='<h3>📈 This Week</h3><div class="trend-grid">'+
+    '<div class="trend-item"><div class="trend-num">'+t.newJobs+'</div><div class="trend-label">New Jobs</div></div>'+
+    '<div class="trend-item"><div class="trend-num">'+t.avgScore+'</div><div class="trend-label">Avg Score</div></div>'+
+    '<div class="trend-item"><div class="trend-num">'+t.remoteJobs+'</div><div class="trend-label">Remote</div></div>'+
+    '<div class="trend-item"><div class="trend-num">'+t.healthcareJobs+'</div><div class="trend-label">Healthcare</div></div>'+
+    '<div class="trend-item"><div class="trend-num">'+t.sponsorAvailable+'</div><div class="trend-label">Visa OK</div></div>'+
+    '<div class="trend-item"><div class="trend-num">'+t.noSponsor+'</div><div class="trend-label">No Visa</div></div>'+
+    '</div>'+(t.topCompanies.length?'<div style="font-size:.7rem;color:#64748b;margin-top:8px">Top companies: '+t.topCompanies.join(', ')+'</div>':'');
+}
+
+function renderStats(){
+  var j=jobData.jobs,avg=(j.reduce((s,x)=>s+x.score,0)/j.length).toFixed(1);
+  var a4=j.filter(x=>x.score>=4.0).length,applied=j.filter(x=>['Applied','Interview','Offer','Responded'].includes(x.status)).length;
+  var iv=j.filter(x=>x.status==='Interview').length,nw=j.filter(x=>x.status==='New').length;
+  var stale=j.filter(x=>x._stale).length;
+  document.getElementById('stats').innerHTML=
+    stat(j.length,'Total')+stat(nw,'New')+stat(a4,'4.0+')+stat(applied,'Applied')+stat(iv,'Interviews')+stat(avg,'Avg Score')+(stale?stat(stale,'Stale'):'');
+}
+function stat(n,l){return'<div class="stat"><div class="stat-num">'+n+'</div><div class="stat-label">'+l+'</div></div>'}
+
+function renderPipeline(){
+  var c={};STATUSES.forEach(s=>c[s]=0);c.all=jobData.jobs.length;
+  jobData.jobs.forEach(j=>{if(c[j.status]!==undefined)c[j.status]++});
+  var h='<button class="pipe-btn '+(currentPipe==='all'?'active':'')+'" onclick="setPipe(this,\'all\')">All<span class="pipe-count">'+c.all+'</span></button>';
+  STATUSES.forEach(s=>{if(c[s]>0)h+='<button class="pipe-btn '+(currentPipe===s?'active':'')+'" onclick="setPipe(this,\''+s+'\')">'+s+'<span class="pipe-count">'+c[s]+'</span></button>'});
+  document.getElementById('pipeline').innerHTML=h;
+}
+
+function setPipe(el,s){currentPipe=s;document.querySelectorAll('.pipe-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');applyFilters()}
+function setFilter(el,f){currentFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');applyFilters()}
+
+function applyFilters(){
+  if(!jobData)return;var jobs=jobData.jobs,search=document.getElementById('searchBox').value.toLowerCase();
+  if(currentPipe!=='all')jobs=jobs.filter(j=>j.status===currentPipe);
+  if(currentFilter==='4.0')jobs=jobs.filter(j=>j.score>=4.0);
+  else if(currentFilter==='4.3')jobs=jobs.filter(j=>j.score>=4.3);
+  else if(currentFilter==='healthcare')jobs=jobs.filter(j=>(j.company+j.role).toLowerCase().match(/health|medical|clinical|pharma|care/));
+  else if(currentFilter==='remote')jobs=jobs.filter(j=>j.location.toLowerCase().includes('remote'));
+  else if(currentFilter==='europe')jobs=jobs.filter(j=>j.location.toLowerCase().match(/europe|germany|netherlands|uk|ireland|sweden|spain|portugal|poland|france/));
+  else if(currentFilter==='new')jobs=jobs.filter(j=>j.status==='New');
+  else if(currentFilter==='stale')jobs=jobs.filter(j=>j._stale);
+  else if(currentFilter==='visa_ok')jobs=jobs.filter(j=>j.visa==='sponsor_available');
+  else if(currentFilter==='visa_no')jobs=jobs.filter(j=>j.visa==='no_sponsor');
+  else if(currentFilter==='ready')jobs=jobs.filter(j=>j.ready);
+  if(search)jobs=jobs.filter(j=>(j.company+' '+j.role+' '+j.location).toLowerCase().includes(search));
+  if(hideStale)jobs=jobs.filter(j=>!j._stale);
+  renderJobs(jobs);
+}
+
+function renderJobs(jobs){
+  var sorted=[...jobs].sort((a,b)=>b.score-a.score);
+  if(!sorted.length){document.getElementById('jobList').innerHTML='<p style="color:#475569;text-align:center;padding:40px">No jobs match.</p>';return}
+  var today=new Date().toISOString().split('T')[0],html='',lastDate='';
+  sorted.forEach(j=>{var d=j.dateEvaluated||'';if(d!==lastDate){html+='<div class="date-group">'+(d===today?'🆕 New Today':d)+'</div>';lastDate=d}html+=jobCard(j,d===today)});
+  document.getElementById('jobList').innerHTML=html;
+}
+
+function jobCard(j,isNew){
+  var sc=j.score>=4.3?'score-high':j.score>=4.0?'score-good':j.score>=3.5?'score-ok':'score-low';
+  var mw=Math.min(j.matchPct,100),mc=mw>=85?'#22c55e':mw>=70?'#3b82f6':'#eab308',fu=getFollowUp(j);
+  var visaBadge=j.visa==='sponsor_available'?'<span class="visa-ok">✅ Visa OK</span>':j.visa==='no_sponsor'?'<span class="visa-no">❌ No Visa</span>':'<span class="visa-unknown">❓ Visa Unknown</span>';
+  var readyBadge=j.ready?'<span class="ready-badge ready-yes">✅ Ready</span>':'<span class="ready-badge ready-no">⏳ Needs Prep</span>';
+  var dupBadge=j._duplicate?'<span class="dup-badge">Duplicate</span>':'';
+  return'<div class="job-card'+(j._stale?' stale':'')+(j._duplicate?' stale':'')+'" id="job-'+j.id+'">'+
+    '<div class="job-header"><div><div class="job-title">'+j.role+(isNew?'<span class="new-badge">NEW</span>':'')+(j._stale?'<span class="tag-stale" style="font-size:.6rem;margin-left:4px">⚠️ '+j._daysOld+'d old</span>':'')+dupBadge+'</div><div class="job-company">'+j.company+(j.source?'<span class="source-badge">'+j.source+'</span>':'')+' '+visaBadge+' '+readyBadge+'</div></div>'+
+    '<span class="score-badge '+sc+'">'+j.score+'/5 · '+j.matchPct+'%</span></div>'+
+    '<div class="job-meta"><span>📍 '+j.location+'</span><span>💰 '+j.salary+'</span><span>📅 '+j.dateEvaluated+'</span>'+(j.dateApplied?'<span>✅ '+j.dateApplied+'</span>':'')+'</div>'+
+    '<div class="match-bar"><div class="match-fill" style="width:'+mw+'%;background:'+mc+'"></div></div>'+
+    (j.why?'<div class="why-line">💡 '+j.why+'</div>':'')+
+    '<div class="tags">'+j.strengths.map(s=>'<span class="tag">'+s+'</span>').join('')+j.gaps.map(g=>'<span class="tag tag-gap">'+g+'</span>').join('')+j.redFlags.map(r=>'<span class="tag tag-red">'+r+'</span>').join('')+'</div>'+
+    '<div class="followup '+(fu?'show':'')+'">'+(fu||'')+'</div>'+
+    '<div class="status-row">'+STATUSES.map(s=>'<span class="status-pill '+(j.status===s?'active-status':'')+'" onclick="setStatus(\''+j.id+'\',\''+s+'\')">'+s+'</span>').join('')+'</div>'+
+    '<div class="job-actions"><a href="'+j.url+'" target="_blank" class="btn btn-primary">Apply →</a>'+
+    '<button class="btn btn-ghost" onclick="toggle(\''+j.id+'\',\'summary\')">Summary</button>'+
+    '<button class="btn btn-ghost" onclick="toggle(\''+j.id+'\',\'cover\')">Letter</button>'+
+    '<button class="btn btn-ghost" onclick="copyText(\''+j.id+'\',this)">Copy</button></div>'+
+    '<div class="expand-section expand-summary">'+j.tailoredSummary+'</div>'+
+    '<div class="expand-section expand-cover">'+(j.coverLetter||'No cover letter yet.')+'</div></div>';
+}
+
+function toggle(id,t){document.getElementById('job-'+id).classList.toggle('show-'+t)}
+function copyText(id,btn){var j=jobData.jobs.find(x=>x.id===id);var t=j.coverLetter||j.tailoredSummary;navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied!';setTimeout(()=>btn.textContent='Copy',1500)})}
+
+function setStatus(id,status){
+  var j=jobData.jobs.find(x=>x.id===id);j.status=status;
+  var saved=JSON.parse(localStorage.getItem('jd_statuses')||'{}');saved[id]=status;localStorage.setItem('jd_statuses',JSON.stringify(saved));
+  if(status==='Applied'&&!j.dateApplied){var today=new Date().toISOString().split('T')[0];j.dateApplied=today;var fu=new Date();fu.setDate(fu.getDate()+7);j.followUpDate=fu.toISOString().split('T')[0];
+    var dates=JSON.parse(localStorage.getItem('jd_dates')||'{}');dates[id]={applied:today,followUp:j.followUpDate};localStorage.setItem('jd_dates',JSON.stringify(dates))}
+  renderAll();
+}
+
+function getFollowUp(j){
+  if(!j.followUpDate||['Rejected','Offer','SKIP'].includes(j.status))return null;
+  var now=new Date(),fu=new Date(j.followUpDate),diff=Math.ceil((fu-now)/(86400000));
+  if(diff<0)return'⚠️ Follow-up overdue '+Math.abs(diff)+'d!';if(diff===0)return'📬 Follow up today!';return'📅 Follow up in '+diff+'d';
+}
+
+function clearStale(){hideStale=!hideStale;applyFilters()}
+
+function exportCSV(){
+  if(!jobData)return;
+  var rows=[['ID','Company','Role','Location','Score','Match%','Status','URL','Date','Applied','Source']];
+  jobData.jobs.forEach(j=>rows.push([j.id,j.company,'"'+j.role+'"','"'+j.location+'"',j.score,j.matchPct,j.status,j.url,j.dateEvaluated,j.dateApplied||'',j.source||'']));
+  var csv=rows.map(r=>r.join(',')).join('\n');
+  var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='job-pipeline-'+new Date().toISOString().split('T')[0]+'.csv';a.click();
+}
+
+function toggleAnalytics(){
+  var el=document.getElementById('analytics');
+  if(el.classList.contains('show')){el.classList.remove('show');return}
+  el.classList.add('show');
+  var jobs=jobData.jobs;
+  // Score distribution
+  var dist={'4.5+':0,'4.0-4.4':0,'3.5-3.9':0,'3.0-3.4':0,'<3.0':0};
+  jobs.forEach(j=>{if(j.score>=4.5)dist['4.5+']++;else if(j.score>=4.0)dist['4.0-4.4']++;else if(j.score>=3.5)dist['3.5-3.9']++;else if(j.score>=3.0)dist['3.0-3.4']++;else dist['<3.0']++});
+  var maxD=Math.max(...Object.values(dist));
+  // Source distribution
+  var src={};jobs.forEach(j=>{var s=j.source||'manual';src[s]=(src[s]||0)+1});
+  var maxS=Math.max(...Object.values(src));
+  // Location distribution
+  var locs={};jobs.forEach(j=>{var l=j.location.toLowerCase();var k=l.includes('remote')?'Remote':l.includes('usa')||l.includes('united states')?'USA':l.includes('europe')||l.includes('germany')||l.includes('netherlands')||l.includes('uk')?'Europe':l.includes('india')?'India':'Other';locs[k]=(locs[k]||0)+1});
+  var maxL=Math.max(...Object.values(locs));
+
+  var h='<h3>Score Distribution</h3>';
+  for(var k in dist)h+=chartBar(k,dist[k],maxD,'#3b82f6');
+  h+='<h3 style="margin-top:14px">By Source</h3>';
+  for(var k in src)h+=chartBar(k,src[k],maxS,'#22c55e');
+  h+='<h3 style="margin-top:14px">By Location</h3>';
+  for(var k in locs)h+=chartBar(k,locs[k],maxL,'#a855f7');
+  el.innerHTML=h;
+}
+function chartBar(label,val,max,color){var w=max>0?Math.round(val/max*100):0;return'<div class="chart-bar"><span class="chart-label">'+label+'</span><div class="chart-fill" style="width:'+w+'%;background:'+color+'"></div><span class="chart-val">'+val+'</span></div>'}
+</script>
+</body>
+</html>
